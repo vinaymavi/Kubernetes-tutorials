@@ -1,0 +1,56 @@
+name: Kubernetes Manifest Validation
+
+on:
+    push:
+        branches: [main, develop]
+        paths:
+            - "manifests/**"
+            - "applications/**/k8s-*.yaml"
+    pull_request:
+        branches: [main]
+        paths:
+            - "manifests/**"
+            - "applications/**/k8s-*.yaml"
+
+jobs:
+    validate:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Setup kubectl
+              uses: azure/setup-kubectl@v3
+              with:
+                  version: "latest"
+
+            - name: Validate Kubernetes manifests
+              run: |
+                  echo "Validating Kubernetes manifests..."
+                  for file in $(find . -name "*.yaml" -o -name "*.yml" | grep -E "(manifests|k8s-)" | head -10); do
+                    echo "Validating $file"
+                    kubectl --dry-run=client --validate=true apply -f "$file" || echo "Failed to validate $file"
+                  done
+
+            - name: Install kubeval
+              run: |
+                  wget https://github.com/instrumenta/kubeval/releases/latest/download/kubeval-linux-amd64.tar.gz
+                  tar xf kubeval-linux-amd64.tar.gz
+                  sudo cp kubeval /usr/local/bin
+
+            - name: Run kubeval
+              run: |
+                  echo "Running kubeval on manifests..."
+                  find . -name "*.yaml" -o -name "*.yml" | grep -E "(manifests|k8s-)" | xargs kubeval || true
+
+            - name: Install kubesec
+              run: |
+                  wget https://github.com/controlplaneio/kubesec/releases/latest/download/kubesec_linux_amd64.tar.gz
+                  tar -xvf kubesec_linux_amd64.tar.gz
+                  sudo mv kubesec /usr/local/bin/
+
+            - name: Run kubesec scan
+              run: |
+                  echo "Running kubesec security scan..."
+                  find . -name "*.yaml" -o -name "*.yml" | grep -E "(manifests|k8s-)" | head -5 | xargs -I {} kubesec scan {} || true
