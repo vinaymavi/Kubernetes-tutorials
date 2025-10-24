@@ -1,10 +1,10 @@
-const express = require("express");
-const cors = require("cors");
-const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 
 const app = express();
-const port = process.env.PORT || 8080;
+const port = process.env.PORT ?? 8080;
 
 // Security middleware
 app.use(helmet());
@@ -22,7 +22,7 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // Sample data
-let users = [
+const users = [
   { id: 1, name: "John Doe", email: "john@example.com" },
   { id: 2, name: "Jane Smith", email: "jane@example.com" },
 ];
@@ -32,7 +32,7 @@ app.get("/health", (req, res) => {
   res.status(200).json({
     status: "healthy",
     timestamp: new Date().toISOString(),
-    version: process.env.APP_VERSION || "1.0.0",
+    version: process.env.APP_VERSION ?? "1.0.0",
     uptime: process.uptime(),
   });
 });
@@ -56,7 +56,7 @@ app.get("/api/users", (req, res) => {
 
 // Get user by ID
 app.get("/api/users/:id", (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = Number.parseInt(req.params.id, 10);
   const user = users.find((u) => u.id === id);
 
   if (!user) {
@@ -86,7 +86,7 @@ app.post("/api/users", (req, res) => {
 
 // Update user
 app.put("/api/users/:id", (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = Number.parseInt(req.params.id, 10);
   const userIndex = users.findIndex((u) => u.id === id);
 
   if (userIndex === -1) {
@@ -101,7 +101,7 @@ app.put("/api/users/:id", (req, res) => {
 
 // Delete user
 app.delete("/api/users/:id", (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = Number.parseInt(req.params.id, 10);
   const userIndex = users.findIndex((u) => u.id === id);
 
   if (userIndex === -1) {

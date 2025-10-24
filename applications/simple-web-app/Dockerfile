@@ -1,5 +1,5 @@
 # Use official Node.js runtime as base image
-FROM node:18-alpine
+FROM node:22
 
 # Set working directory
 WORKDIR /app

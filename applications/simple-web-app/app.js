@@ -1,4 +1,6 @@
-const express = require("express");
+import express from "express";
+import os from "os";
+
 const app = express();
 const port = process.env.PORT || 3000;
 
@@ -18,7 +20,7 @@ app.get("/health", (req, res) => {
 app.get("/", (req, res) => {
   res.json({
     message: "Hello from Kubernetes Tutorial App!",
-    hostname: require("os").hostname(),
+    hostname: os.hostname(),
     version: process.env.APP_VERSION || "1.0.0",
     environment: process.env.NODE_ENV || "development",
   });
